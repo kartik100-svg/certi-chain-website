@@ -1,30 +1,76 @@
 {
   "pages": {
-    "/page": [
-      "static/chunks/webpack.js",
-      "static/chunks/main-app.js",
-      "static/chunks/app/page.js"
+    "/_not-found/page": [
+      "static/chunks/webpack-d2d8546789210f8e.js",
+      "static/chunks/fd9d1056-53a5bfafda6f8790.js",
+      "static/chunks/117-c220520d6eef1684.js",
+      "static/chunks/main-app-e09adf46bcfa4ae1.js",
+      "static/chunks/app/_not-found/page-5b74209b1786dddc.js"
     ],
     "/layout": [
-      "static/chunks/webpack.js",
-      "static/chunks/main-app.js",
-      "static/css/app/layout.css",
-      "static/chunks/app/layout.js"
-    ],
-    "/login/page": [
-      "static/chunks/webpack.js",
-      "static/chunks/main-app.js",
-      "static/chunks/app/login/page.js"
+      "static/chunks/webpack-d2d8546789210f8e.js",
+      "static/chunks/fd9d1056-53a5bfafda6f8790.js",
+      "static/chunks/117-c220520d6eef1684.js",
+      "static/chunks/main-app-e09adf46bcfa4ae1.js",
+      "static/css/38dfa1b5452efd58.css",
+      "static/css/ad6d35cfb3444a1c.css",
+      "static/chunks/app/layout-8b11561c0d9751af.js"
     ],
     "/institution/page": [
-      "static/chunks/webpack.js",
-      "static/chunks/main-app.js",
-      "static/chunks/app/institution/page.js"
+      "static/chunks/webpack-d2d8546789210f8e.js",
+      "static/chunks/fd9d1056-53a5bfafda6f8790.js",
+      "static/chunks/117-c220520d6eef1684.js",
+      "static/chunks/main-app-e09adf46bcfa4ae1.js",
+      "static/chunks/648-b012e3daf162b5f9.js",
+      "static/chunks/app/institution/page-781902a3f5079b8b.js"
     ],
     "/issue-certificate/page": [
-      "static/chunks/webpack.js",
-      "static/chunks/main-app.js",
-      "static/chunks/app/issue-certificate/page.js"
+      "static/chunks/webpack-d2d8546789210f8e.js",
+      "static/chunks/fd9d1056-53a5bfafda6f8790.js",
+      "static/chunks/117-c220520d6eef1684.js",
+      "static/chunks/main-app-e09adf46bcfa4ae1.js",
+      "static/chunks/648-b012e3daf162b5f9.js",
+      "static/chunks/app/issue-certificate/page-1e83bfdd28b3896e.js"
+    ],
+    "/login/aadhaar/page": [
+      "static/chunks/webpack-d2d8546789210f8e.js",
+      "static/chunks/fd9d1056-53a5bfafda6f8790.js",
+      "static/chunks/117-c220520d6eef1684.js",
+      "static/chunks/main-app-e09adf46bcfa4ae1.js",
+      "static/chunks/648-b012e3daf162b5f9.js",
+      "static/chunks/app/login/aadhaar/page-b15df1c17d4076df.js"
+    ],
+    "/page": [
+      "static/chunks/webpack-d2d8546789210f8e.js",
+      "static/chunks/fd9d1056-53a5bfafda6f8790.js",
+      "static/chunks/117-c220520d6eef1684.js",
+      "static/chunks/main-app-e09adf46bcfa4ae1.js",
+      "static/chunks/648-b012e3daf162b5f9.js",
+      "static/chunks/app/page-fe9776f315398366.js"
+    ],
+    "/login/page": [
+      "static/chunks/webpack-d2d8546789210f8e.js",
+      "static/chunks/fd9d1056-53a5bfafda6f8790.js",
+      "static/chunks/117-c220520d6eef1684.js",
+      "static/chunks/main-app-e09adf46bcfa4ae1.js",
+      "static/chunks/648-b012e3daf162b5f9.js",
+      "static/chunks/app/login/page-272da78c1e2c3525.js"
+    ],
+    "/verification/page": [
+      "static/chunks/webpack-d2d8546789210f8e.js",
+      "static/chunks/fd9d1056-53a5bfafda6f8790.js",
+      "static/chunks/117-c220520d6eef1684.js",
+      "static/chunks/main-app-e09adf46bcfa4ae1.js",
+      "static/chunks/648-b012e3daf162b5f9.js",
+      "static/chunks/app/verification/page-ad4a7b77a61c0a8f.js"
+    ],
+    "/cookies/page": [
+      "static/chunks/webpack-d2d8546789210f8e.js",
+      "static/chunks/fd9d1056-53a5bfafda6f8790.js",
+      "static/chunks/117-c220520d6eef1684.js",
+      "static/chunks/main-app-e09adf46bcfa4ae1.js",
+      "static/chunks/648-b012e3daf162b5f9.js",
+      "static/chunks/app/cookies/page-ecd74e0c943fa9b4.js"
     ]
   }
 }

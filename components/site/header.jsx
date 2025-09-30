@@ -24,17 +24,27 @@ export default function Header() {
         </button>
 
         <div className="hidden md:flex items-center gap-2">
-          <Link className="rounded-md px-3 py-2 hover:bg-primary-foreground/10" href="/">
-            Home
-          </Link>
-          <Link className="rounded-md px-3 py-2 hover:bg-primary-foreground/10" href="/login">
-            Institute Login
-          </Link>
-          <Link className="rounded-md px-3 py-2 hover:bg-primary-foreground/10" href="/verification">
-            Verification Portal
-          </Link>
-          <ThemeToggleButton className="ml-2" />
-        </div>
+  <Link
+    className="rounded-md px-3 py-2 text-white hover:bg-white/10 transition-colors"
+    href="/"
+  >
+    Home
+  </Link>
+  <Link
+    className="rounded-md px-3 py-2 text-white hover:bg-white/10 transition-colors"
+    href="/login"
+  >
+    Institute Login
+  </Link>
+  <Link
+    className="rounded-md px-3 py-2 text-white hover:bg-white/10 transition-colors"
+    href="/verification"
+  >
+    Verification Portal
+  </Link>
+  <ThemeToggleButton className="ml-2" />
+</div>
+
       </nav>
 
       {open && (

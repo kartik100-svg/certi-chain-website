@@ -23,7 +23,8 @@ export default function LoginPage() {
     // simulate login
     setTimeout(() => {
       sessionStorage.setItem("instituteLoggedIn", "true")
-      router.push("/institution")
+      sessionStorage.removeItem("instituteAadhaarVerified")
+      router.push("/issue-certificate")
     }, 1200)
   }
 

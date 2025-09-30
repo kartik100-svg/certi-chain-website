@@ -1,81 +1,126 @@
-"use client"
+// Your corrected verification page.jsx
+"use client";
 
-import { useState } from "react"
-import Header from "@/components/site/header"
-import { ThemeProvider } from "@/components/site/theme-context"
-import FileUpload, { FileList } from "@/components/site/file-upload"
-import ProgressSteps from "@/components/site/progress-steps"
+import { useState } from "react";
+import Header from "@/components/site/header";
+import { ThemeProvider } from "@/components/site/theme-context";
+import FileUpload, { FileList } from "@/components/site/file-upload";
+import ProgressSteps from "@/components/site/progress-steps";
 
-import { uploadCertificate, verifyCertificate } from "../api"
-import { connectWallet, getContract } from "../ethereum"
-import { uploadToIPFS } from "../ipfs"
-import contractAbi from "../abi.json" // Your Solidity contract ABI
-const CONTRACT_ADDRESS = "0xYourContractAddress" // Replace with your deployed contract address
+const BACKEND_VERIFY_URL = "http://localhost:8001/api/certificates/verify";
+const BACKEND_UPLOAD_URL = "http://localhost:8001/api/certificates/verify";
+// In your verification page.jsx, change this:
+
 
 export default function VerificationPage() {
-  const [aadhaar, setAadhaar] = useState("")
-  const [files, setFiles] = useState([])
-  const [submitting, setSubmitting] = useState(false)
-  const [active, setActive] = useState(-1)
-  const [completed, setCompleted] = useState(0)
-  const [result, setResult] = useState(null)
-  const [userAddress, setUserAddress] = useState("")
+  const [files, setFiles] = useState([]);
+  const [submitting, setSubmitting] = useState(false);
+  const [active, setActive] = useState(-1);
+  const [completed, setCompleted] = useState(0);
+  const [result, setResult] = useState(null);
+  const [documentHash, setDocumentHash] = useState("");
 
-  async function handleWalletConnect() {
-    const address = await connectWallet()
-    setUserAddress(address)
-  }
-
-  async function onSubmit(e) {
-    e.preventDefault()
-    if (!files.length) return alert("Please upload a certificate file!")
-    if (!userAddress) return alert("Connect your wallet first!")
-
-    setSubmitting(true)
-    setActive(0)
-    setCompleted(0)
-    setResult(null)
+  async function verifyByUpload(e) {
+    e.preventDefault();
+    if (!files.length) return alert("Please upload a certificate file!");
+    
+    setSubmitting(true);
+    setActive(0);
+    setCompleted(0);
+    setResult(null);
 
     try {
-      // 1️⃣ Upload file to IPFS
-      const file = files[0]
-      const ipfsHash = await uploadToIPFS(file)
-      setActive(1)
-      setCompleted(1)
+      const formData = new FormData();
+      formData.append('certificate', files[0]);
 
-      // 2️⃣ Send IPFS hash + userAddress to backend
-      const backendRes = await uploadCertificate(userAddress, ipfsHash)
-      setActive(2)
-      setCompleted(2)
+      const response = await fetch(BACKEND_UPLOAD_URL, {
+        method: 'POST',
+        body: formData,
+      });
 
-      // 3️⃣ Store hash on blockchain
-      const contract = getContract(CONTRACT_ADDRESS, contractAbi)
-      const tx = await contract.uploadImage(ipfsHash)
-      await tx.wait()
-      setActive(3)
-      setCompleted(3)
+      const data = await response.json();
+      console.log("Full backend response:", JSON.stringify(data, null, 2));
+      
+      setCompleted(1);
+      setActive(1);
 
-      // 4️⃣ Verify certificate via backend
-      const verifyRes = await verifyCertificate(userAddress, ipfsHash)
-
-      setResult({
-        ok: verifyRes.verified,
-        data: verifyRes.verified
-          ? {
-              studentName: verifyRes.studentName || "Unknown",
-              course: verifyRes.course || "Unknown",
-              university: verifyRes.university || "Unknown",
-              graduationYear: verifyRes.graduationYear || "Unknown",
-              hash: ipfsHash,
-            }
-          : null,
-      })
+      if (data.success && data.data?.hash) {
+        const documentHashToVerify = data.data.hash;
+      
+        const verifyResponse = await fetch(`${BACKEND_VERIFY_URL}/${documentHashToVerify}`);
+        const verifyData = await verifyResponse.json();
+      
+        if (verifyData.success && verifyData.data) {
+          setResult({
+            exists: verifyData.data.exists,
+            isValid: verifyData.data.isValid,
+            status: verifyData.data.status,
+            documentHash: documentHashToVerify,
+            note: data.alreadyExists
+              ? "Certificate already exists on blockchain"
+              : "Certificate uploaded and verified",
+          });
+        } else {
+          setResult({
+            exists: false,
+            isValid: false,
+            status: "NOT_FOUND",
+            documentHash: documentHashToVerify,
+            error: "Certificate not found on blockchain",
+          });
+        }
+      }
+      
+      
+      setCompleted(2);
     } catch (err) {
-      console.error(err)
-      alert("❌ Error verifying certificate: " + err.message)
+      console.error("Verification error:", err);
+      setResult({ exists: false, isValid: false, error: err.message });
     } finally {
-      setSubmitting(false)
-      setActive(-1)
+      setSubmitting(false);
+      setActive(-1);
+    }
+  }
+
+  async function verifyByHash(e) {
+    e.preventDefault();
+    if (!documentHash.trim()) return alert("Please enter a document hash!");
+    
+    setSubmitting(true);
+    setResult(null);
+
+    try {
+      console.log("Verifying hash:", documentHash.trim());
+      const response = await fetch(`${BACKEND_VERIFY_URL}/${documentHash.trim()}`);
+      const data = await response.json();
+      
+      console.log("Verification response:", data);
+      
+      if (data.success) {
+        setResult({
+          exists: data.data?.exists || false,
+          isValid: data.data?.isValid || false,
+          status: data.data?.status || "NOT_FOUND",
+          documentHash: documentHash.trim()
+        });
+      } else {
+        setResult({ 
+          exists: false, 
+          isValid: false, 
+          error: data.error || "Verification failed",
+          documentHash: documentHash.trim()
+        });
+      }
+    } catch (err) {
+      console.error("Verification error:", err);
+      setResult({ 
+        exists: false, 
+        isValid: false, 
+        error: err.message,
+        documentHash: documentHash.trim()
+      });
+    } finally {
+      setSubmitting(false);
     }
   }
 
@@ -84,35 +129,13 @@ export default function VerificationPage() {
       <Header />
       <main className="mx-auto max-w-2xl px-4 py-8">
         <section className="rounded-2xl bg-accent text-accent-foreground p-6 text-center mb-6">
-          <h1 className="text-2xl font-bold">🔍 Verification Portal</h1>
-          <p>Employer & Public Access — instantly verify credentials</p>
+          <h1 className="text-2xl font-bold">Verification Portal</h1>
+          <p>Upload certificates and verify authenticity</p>
         </section>
 
-        <div className="rounded-2xl border border-border bg-card p-6">
-          <h2 className="text-lg font-semibold mb-4">📋 Certificate Verification</h2>
-
-          <button
-            onClick={handleWalletConnect}
-            className="mb-4 w-full rounded-lg bg-blue-500 text-white px-4 py-2 font-semibold"
-          >
-            {userAddress ? "Wallet Connected: " + userAddress.slice(0, 6) + "..." : "Connect Wallet"}
-          </button>
-
-          <form onSubmit={onSubmit} className="space-y-4">
-            <div>
-              <label className="mb-1 block text-sm font-medium">Student's Aadhaar Number</label>
-              <input
-                inputMode="numeric"
-                pattern="[0-9]{12}"
-                maxLength={12}
-                placeholder="Enter 12-digit Aadhaar number"
-                className="w-full rounded-lg border-2 border-input bg-background px-4 py-2"
-                value={aadhaar}
-                onChange={(e) => setAadhaar(e.target.value.replace(/\D/g, "").slice(0, 12))}
-                required
-              />
-            </div>
-
+        <div className="rounded-2xl border border-border bg-card p-6 mb-6">
+          <h2 className="text-lg font-semibold mb-4">Method 1: Upload & Verify</h2>
+          <form onSubmit={verifyByUpload} className="space-y-4">
             <div>
               <label className="mb-2 block text-sm font-medium">Upload Certificate</label>
               <FileUpload
@@ -123,54 +146,69 @@ export default function VerificationPage() {
               />
               <FileList files={files} />
             </div>
-
-            {submitting && <ProgressSteps total={4} active={active} completed={completed} />}
-
+            {submitting && <ProgressSteps total={2} active={active} completed={completed} />}
             <button
               type="submit"
-              disabled={submitting || !files.length || !userAddress || aadhaar.length !== 12}
-              className="w-full rounded-lg bg-primary px-4 py-2 font-semibold text-primary-foreground"
+              disabled={submitting || !files.length}
+              className="w-full rounded-lg bg-primary px-4 py-2 font-semibold text-primary-foreground disabled:opacity-50"
             >
-              {submitting ? "Verifying..." : "Verify Certificate"}
+              {submitting ? "Processing..." : "Upload & Verify"}
             </button>
           </form>
-
-          {result && (
-            <div className="mt-6">
-              {result.ok ? (
-                <div className="rounded-lg border-l-4 border-primary bg-accent/50 p-4">
-                  <div className="font-semibold text-primary mb-2">✅ Certificate Verified Successfully</div>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
-                    <div>
-                      <strong>Student Name:</strong> {result.data.studentName}
-                      <br />
-                      <strong>Course:</strong> {result.data.course}
-                    </div>
-                    <div>
-                      <strong>University:</strong> {result.data.university}
-                      <br />
-                      <strong>Year:</strong> {result.data.graduationYear}
-                    </div>
-                  </div>
-                  <div className="mt-2 text-sm">
-                    ⛓️ Blockchain Verified — Hash: <span className="font-mono">{result.data.hash}</span>
-                  </div>
-                </div>
-              ) : (
-                <div className="rounded-lg border-l-4 border-destructive bg-muted p-4">
-                  <div className="font-semibold mb-2">❌ Certificate Not Found</div>
-                  <ul className="list-disc pl-5 text-sm space-y-1">
-                    <li>Not issued by a registered institution</li>
-                    <li>Document may be tampered</li>
-                    <li>Certificate not digitized yet</li>
-                    <li>Aadhaar number mismatch</li>
-                  </ul>
-                </div>
-              )}
-            </div>
-          )}
         </div>
+
+        <div className="rounded-2xl border border-border bg-card p-6 mb-6">
+          <h2 className="text-lg font-semibold mb-4">Method 2: Verify by Document Hash</h2>
+          <form onSubmit={verifyByHash} className="space-y-4">
+            <div>
+              <label className="mb-2 block text-sm font-medium">Document Hash</label>
+              <input
+                placeholder="Enter document hash (0x...)"
+                className="w-full rounded-lg border-2 border-input bg-background px-4 py-2 font-mono text-sm"
+                value={documentHash}
+                onChange={(e) => setDocumentHash(e.target.value)}
+              />
+            </div>
+            <button
+              type="submit"
+              disabled={submitting || !documentHash.trim()}
+              className="w-full rounded-lg bg-secondary px-4 py-2 font-semibold text-secondary-foreground disabled:opacity-50"
+            >
+              {submitting ? "Verifying..." : "Verify by Hash"}
+            </button>
+          </form>
+        </div>
+
+        {result && (
+          <div className="rounded-2xl border border-border bg-card p-6">
+            <h3 className="text-lg font-semibold mb-4">Result</h3>
+            {result.exists && result.isValid ? (
+              <div className="rounded-lg border-l-4 border-green-500 bg-green-50 p-4">
+                <div className="font-semibold text-green-800 mb-2">Certificate Verified ✅</div>
+                <div className="text-sm text-green-700">Status: {result.status}</div>
+                {result.note && <div className="text-sm text-green-600 mt-2">{result.note}</div>}
+                {result.documentHash && (
+                  <div className="text-xs text-green-600 mt-2 font-mono">
+                    Hash: {result.documentHash}
+                  </div>
+                )}
+              </div>
+            ) : (
+              <div className="rounded-lg border-l-4 border-red-500 bg-red-50 p-4">
+                <div className="font-semibold text-red-800 mb-2">Certificate Not Found ❌</div>
+                <div className="text-sm text-red-700">
+                  {result.error || "Certificate not registered in blockchain"}
+                </div>
+                {result.documentHash && (
+                  <div className="text-xs text-red-600 mt-2 font-mono">
+                    Searched Hash: {result.documentHash}
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        )}
       </main>
     </ThemeProvider>
-  )
+  );
 }
